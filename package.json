@@ -1,0 +1,32 @@
+{
+  "name": "usb-journal",
+  "version": "1.0.0",
+  "description": "Standalone desktop journal app that reads/writes .txt files on a USB stick",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.local.usbjournal",
+    "productName": "USB Journal",
+    "icon": "assets/icon.png",
+    "win": {
+      "target": "portable",
+      "icon": "assets/icon.ico"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Office",
+      "icon": "assets/icon.png"
+    }
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}
