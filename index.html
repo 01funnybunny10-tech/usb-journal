@@ -1,219 +1,88 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="midnight">
 <head>
   <meta charset="UTF-8" />
   <title>USB Journal</title>
-  <link rel="icon" type="image/png" href="assets/icon.png" />
-  <style>
-    :root {
-      --bg: #121212;
-      --sidebar: #181818;
-      --surface: #222222;
-      --border: #2e2e2e;
-      --text: #eaeaea;
-      --muted: #9a9a9a;
-      --accent: #1db954;
-      --accent-hover: #1ed760;
-      --danger: #e5534b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      height: 100vh;
-      display: flex;
-      overflow: hidden;
-    }
-    /* Sidebar */
-    aside {
-      width: 280px;
-      background: var(--sidebar);
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-    }
-    .sidebar-header {
-      padding: 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .brand {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 700;
-      font-size: 16px;
-    }
-    .folder-path {
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .btn-row { display: flex; gap: 8px; }
-    button {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    button:hover { background: #2c2c2c; }
-    button.primary {
-      background: var(--accent);
-      color: #000;
-      border: none;
-      font-weight: 600;
-    }
-    button.primary:hover { background: var(--accent-hover); }
-    button.danger { color: var(--danger); }
-    .search {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 13px;
-    }
-    .file-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px;
-    }
-    .file-item {
-      padding: 10px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      margin-bottom: 4px;
-    }
-    .file-item:hover { background: var(--surface); }
-    .file-item.active { background: #2a2a2a; border-left: 3px solid var(--accent); }
-    .file-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; word-break: break-all; }
-    .file-date { font-size: 11px; color: var(--muted); }
-    /* Main area */
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
-    .toolbar {
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-    .file-title {
-      font-size: 16px;
-      font-weight: 600;
-    }
-    .status { font-size: 12px; color: var(--muted); }
-    textarea {
-      flex: 1;
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
-      border: none;
-      padding: 24px 32px;
-      font-size: 15px;
-      line-height: 1.65;
-      resize: none;
-      outline: none;
-      font-family: inherit;
-    }
-    .empty {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      color: var(--muted);
-      gap: 12px;
-    }
-    /* Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--sidebar);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      width: 380px;
-      max-width: calc(100vw - 32px);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
-    }
-    .modal h2 {
-      font-size: 16px;
-      font-weight: 600;
-    }
-    .modal-error {
-      font-size: 12px;
-      color: var(--danger);
-      min-height: 16px;
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-  </style>
+  <link id="appFavicon" rel="icon" type="image/png" href="assets/icon-midnight.png" />
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <aside>
+<body data-texture="none">
+  <div class="scanlines-overlay" aria-hidden="true"></div>
+
+  <aside id="sidebar">
     <div class="sidebar-header">
       <div class="brand">
-        <span>USB Journal</span>
-        <button id="refreshBtn" title="Refresh folder">↻</button>
+        <div class="brand-left">
+          <img id="brandIcon" src="assets/icon-midnight.png" alt="" class="brand-icon" />
+          <span class="brand-title">USB Journal</span>
+        </div>
+        <div class="brand-actions">
+          <button id="refreshBtn" class="icon-btn ghost" title="Refresh folder">↻</button>
+          <button id="openSettingsBtn" class="icon-btn ghost" title="Settings &amp; Themes (Ctrl+,)">⚙</button>
+        </div>
       </div>
       <div class="folder-path" id="folderLabel">No folder selected</div>
-      <div class="btn-row">
+      <div class="btn-row folder-actions">
         <button id="openFolderBtn" style="flex:1">Select Folder</button>
-        <button id="newBtn" class="primary">+ New</button>
+        <button id="newFolderBtn" style="flex:1" title="Create a new folder">New Folder</button>
       </div>
+      <button id="newBtn" class="primary" style="width:100%">+ New Entry</button>
       <input type="text" id="searchInput" class="search" placeholder="Search entries..." />
     </div>
+
     <div class="file-list" id="fileList"></div>
+
+    <div class="sidebar-footer">
+      <span id="entryCount">0 entries</span>
+    </div>
   </aside>
 
   <main>
     <div class="toolbar">
-      <div>
-        <span class="file-title" id="currentTitle">Welcome</span>
-        <span class="status" id="statusText"></span>
+      <div class="toolbar-left">
+        <button id="toggleSidebarBtn" class="icon-btn ghost" title="Toggle sidebar (Ctrl+B)">◧</button>
+        <div class="title-group">
+          <span class="file-title" id="currentTitle">Welcome</span>
+          <span class="status" id="statusText"></span>
+        </div>
       </div>
       <div class="btn-row">
         <button id="saveBtn" class="primary" disabled>Save (Ctrl+S)</button>
         <button id="deleteBtn" class="danger" disabled>Delete</button>
       </div>
     </div>
-    <textarea id="editor" placeholder="Select a folder on your USB stick to start..." style="display:none;"></textarea>
-    <div class="empty" id="emptyState">
-      <p>Select your USB journal folder to load your .txt files.</p>
-      <button id="emptyOpenBtn" class="primary">Select USB Folder</button>
+
+    <div class="editor-shell" id="editorShell" style="display:none;">
+      <div class="editor-paper">
+        <textarea id="editor" placeholder="Start writing your thoughts..." spellcheck="true"></textarea>
+      </div>
     </div>
+
+    <div class="empty" id="emptyState">
+      <img id="emptyIcon" src="assets/icon-midnight.png" alt="" class="empty-icon" />
+      <h3 id="emptyHeading">Welcome to USB Journal</h3>
+      <p id="emptyDesc">Select your USB journal folder to load your .txt entries, or customize your theme and font.</p>
+      <div class="empty-actions" id="emptyActions">
+        <button id="emptyOpenBtn" class="primary">Select USB Folder</button>
+        <button id="emptyNewBtn" style="display:none;">+ New Entry</button>
+        <button id="emptySettingsBtn">Themes &amp; Fonts</button>
+      </div>
+    </div>
+
+    <footer class="statusbar">
+      <div class="statusbar-group">
+        <span id="wordCount">0 words</span>
+        <span id="charCount">0 chars</span>
+        <span id="lineCount">1 line</span>
+      </div>
+      <div class="statusbar-group">
+        <button id="statusThemeBtn" class="statusbar-link" title="Open Settings (Ctrl+,)">Midnight · Clean Sans</button>
+      </div>
+    </footer>
   </main>
 
+  <!-- New Entry Modal -->
   <div class="modal-backdrop" id="newEntryModal" role="dialog" aria-modal="true" aria-labelledby="newEntryTitle">
     <form class="modal" id="newEntryForm">
       <h2 id="newEntryTitle">New Journal Entry</h2>
@@ -226,198 +95,111 @@
     </form>
   </div>
 
-  <script>
-    let currentFolder = null;
-    let currentFile = null;
-    let files = [];
-    let isDirty = false;
+  <!-- New Folder Modal -->
+  <div class="modal-backdrop" id="newFolderModal" role="dialog" aria-modal="true" aria-labelledby="newFolderTitle">
+    <form class="modal" id="newFolderForm">
+      <h2 id="newFolderTitle">Create New Folder</h2>
+      <div class="modal-field">
+        <label class="modal-label" for="newFolderName">Folder Name</label>
+        <input type="text" id="newFolderName" class="search" placeholder="e.g. Travel Journal" autocomplete="off" />
+      </div>
+      <div class="modal-field">
+        <span class="modal-label">Location</span>
+        <div class="location-row">
+          <div class="folder-path location-path" id="newFolderParentLabel" title="">No location selected</div>
+          <button type="button" id="chooseFolderParentBtn">Change</button>
+        </div>
+      </div>
+      <div class="modal-error" id="newFolderError"></div>
+      <div class="modal-actions">
+        <button type="button" id="newFolderCancel">Cancel</button>
+        <button type="submit" class="primary">Create</button>
+      </div>
+    </form>
+  </div>
 
-    const folderLabel = document.getElementById('folderLabel');
-    const fileList = document.getElementById('fileList');
-    const searchInput = document.getElementById('searchInput');
-    const currentTitle = document.getElementById('currentTitle');
-    const statusText = document.getElementById('statusText');
-    const editor = document.getElementById('editor');
-    const emptyState = document.getElementById('emptyState');
-    const saveBtn = document.getElementById('saveBtn');
-    const deleteBtn = document.getElementById('deleteBtn');
-    const newEntryModal = document.getElementById('newEntryModal');
-    const newEntryForm = document.getElementById('newEntryForm');
-    const newEntryName = document.getElementById('newEntryName');
-    const newEntryError = document.getElementById('newEntryError');
-    const newEntryCancel = document.getElementById('newEntryCancel');
+  <!-- Settings Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="settingsBackdrop"></div>
+  <section class="settings-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+    <div class="drawer-header">
+      <h2 id="settingsHeading">Appearance &amp; Settings</h2>
+      <button id="closeSettingsBtn" class="icon-btn ghost" title="Close (Esc)">✕</button>
+    </div>
 
-    function getTodayFilename() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}.txt`;
-    }
+    <div class="drawer-body">
+      <div class="settings-section">
+        <div class="section-label">Theme</div>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
 
-    function openNewEntryModal() {
-      const defaultName = getTodayFilename();
-      newEntryError.textContent = '';
-      newEntryName.value = defaultName;
-      newEntryModal.classList.add('open');
-      newEntryName.focus();
-      newEntryName.setSelectionRange(0, defaultName.length - 4);
-    }
+      <div class="settings-section">
+        <div class="section-label">
+          <span>Font Family</span>
+          <button id="resetFontBtn" class="inline-link" style="display:none;">Use theme default</button>
+        </div>
+        <select id="fontSelect" aria-label="Font Family"></select>
+        <div class="font-preview" id="fontPreview">
+          Dear journal, today was a quiet, cozy day. 0123456789 — příšerně žluťoučký kůň.
+        </div>
+      </div>
 
-    function closeNewEntryModal() {
-      newEntryModal.classList.remove('open');
-      newEntryError.textContent = '';
-    }
+      <div class="settings-section">
+        <div class="section-label">
+          <span>Font Size</span>
+          <span class="section-value" id="fontSizeValue">16px</span>
+        </div>
+        <input type="range" id="fontSizeRange" min="13" max="24" step="1" value="16" />
+      </div>
 
-    function formatDate(iso) {
-      return new Date(iso).toLocaleDateString(undefined, {
-        year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
-    }
+      <div class="settings-section">
+        <div class="section-label">Line Spacing</div>
+        <div class="segmented" id="lineHeightGroup">
+          <button type="button" data-value="1.45">Compact</button>
+          <button type="button" data-value="1.7">Normal</button>
+          <button type="button" data-value="2">Relaxed</button>
+        </div>
+      </div>
 
-    function renderFiles() {
-      const q = searchInput.value.toLowerCase();
-      fileList.innerHTML = '';
-      files
-        .filter((f) => f.name.toLowerCase().includes(q))
-        .forEach((f) => {
-          const item = document.createElement('div');
-          item.className = 'file-item' + (f.name === currentFile ? ' active' : '');
-          item.innerHTML = `
-            <div class="file-name">${f.name}</div>
-            <div class="file-date">${formatDate(f.date)}</div>
-          `;
-          item.onclick = () => openFile(f.name);
-          fileList.appendChild(item);
-        });
-    }
+      <div class="settings-section">
+        <div class="section-label">Writing Width</div>
+        <div class="segmented" id="editorWidthGroup">
+          <button type="button" data-value="focused">Focused</button>
+          <button type="button" data-value="comfort">Comfort</button>
+          <button type="button" data-value="wide">Wide</button>
+          <button type="button" data-value="full">Full</button>
+        </div>
+      </div>
 
-    async function loadFolder(folder) {
-      currentFolder = folder;
-      folderLabel.textContent = folder;
-      folderLabel.title = folder;
-      files = await window.journalAPI.listFiles(folder);
-      renderFiles();
-      if (files.length > 0 && !currentFile) {
-        openFile(files[0].name);
-      } else if (files.length === 0) {
-        currentFile = null;
-        editor.style.display = 'none';
-        emptyState.style.display = 'flex';
-        emptyState.innerHTML = '<p>No .txt files found in this folder.</p>';
-        saveBtn.disabled = true;
-        deleteBtn.disabled = true;
-      }
-    }
+      <div class="settings-section">
+        <div class="section-label">Paper &amp; Screen Texture</div>
+        <select id="textureSelect" aria-label="Texture">
+          <option value="theme">Match theme default</option>
+          <option value="none">Clean (none)</option>
+          <option value="ruled">Ruled notebook lines</option>
+          <option value="dots">Dot grid paper</option>
+          <option value="scanlines">CRT scanlines</option>
+        </select>
+      </div>
 
-    async function openFile(name) {
-      if (isDirty && !confirm('You have unsaved changes. Switch entry anyway?')) return;
-      currentFile = name;
-      const content = await window.journalAPI.readFile(currentFolder, name);
-      editor.value = content;
-      editor.style.display = 'block';
-      emptyState.style.display = 'none';
-      currentTitle.textContent = name;
-      statusText.textContent = '';
-      saveBtn.disabled = false;
-      deleteBtn.disabled = false;
-      isDirty = false;
-      renderFiles();
-    }
+      <div class="settings-section">
+        <div class="section-label">Behavior</div>
+        <label class="toggle-row" for="autoSaveToggle">
+          <div class="toggle-text">
+            <span class="toggle-title">Auto-save entries</span>
+            <span class="toggle-desc">Automatically save 1.5s after you pause typing</span>
+          </div>
+          <input type="checkbox" id="autoSaveToggle" />
+        </label>
+      </div>
+    </div>
 
-    async function saveCurrent() {
-      if (!currentFolder || !currentFile) return;
-      await window.journalAPI.saveFile(currentFolder, currentFile, editor.value);
-      isDirty = false;
-      statusText.textContent = ' • Saved';
-      files = await window.journalAPI.listFiles(currentFolder);
-      renderFiles();
-    }
+    <div class="drawer-footer">
+      <button id="resetSettingsBtn" class="ghost">Reset Defaults</button>
+      <button id="doneSettingsBtn" class="primary">Done</button>
+    </div>
+  </section>
 
-    async function pickFolder() {
-      const folder = await window.journalAPI.selectFolder();
-      if (folder) {
-        currentFile = null;
-        await loadFolder(folder);
-      }
-    }
-
-    document.getElementById('openFolderBtn').onclick = pickFolder;
-    document.getElementById('emptyOpenBtn').onclick = pickFolder;
-    document.getElementById('refreshBtn').onclick = () => currentFolder && loadFolder(currentFolder);
-    searchInput.oninput = renderFiles;
-    saveBtn.onclick = saveCurrent;
-
-    document.getElementById('newBtn').onclick = () => {
-      if (!currentFolder) return pickFolder();
-      if (isDirty && !confirm('You have unsaved changes. Create a new entry anyway?')) return;
-      openNewEntryModal();
-    };
-
-    newEntryCancel.onclick = closeNewEntryModal;
-    newEntryModal.addEventListener('click', (e) => {
-      if (e.target === newEntryModal) closeNewEntryModal();
-    });
-
-    newEntryForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const raw = newEntryName.value.trim();
-      if (!raw) {
-        newEntryError.textContent = 'Please enter a filename.';
-        return;
-      }
-      if (/[<>:"/\\|?*\x00-\x1f]/.test(raw)) {
-        newEntryError.textContent = 'Filename cannot contain < > : " / \\ | ? *';
-        return;
-      }
-      const targetName = raw.toLowerCase().endsWith('.txt') ? raw : `${raw}.txt`;
-      if (files.some((f) => f.name.toLowerCase() === targetName.toLowerCase())) {
-        newEntryError.textContent = `"${targetName}" already exists.`;
-        return;
-      }
-      try {
-        const savedName = await window.journalAPI.saveFile(currentFolder, targetName, '');
-        isDirty = false;
-        currentFile = savedName;
-        closeNewEntryModal();
-        await loadFolder(currentFolder);
-        await openFile(savedName);
-        editor.focus();
-      } catch (err) {
-        newEntryError.textContent = `Could not create entry: ${err.message || err}`;
-      }
-    });
-
-    deleteBtn.onclick = async () => {
-      if (!currentFolder || !currentFile) return;
-      if (!confirm(`Delete "${currentFile}" permanently from your USB stick?`)) return;
-      await window.journalAPI.deleteFile(currentFolder, currentFile);
-      currentFile = null;
-      isDirty = false;
-      await loadFolder(currentFolder);
-    };
-
-    editor.addEventListener('input', () => {
-      isDirty = true;
-      statusText.textContent = ' • Unsaved changes';
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && newEntryModal.classList.contains('open')) {
-        closeNewEntryModal();
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        saveCurrent();
-      }
-    });
-
-    // Auto-load remembered USB folder on startup
-    (async () => {
-      const saved = await window.journalAPI.getSavedFolder();
-      if (saved) await loadFolder(saved);
-    })();
-  </script>
+  <script src="themes.js"></script>
+  <script src="renderer.js"></script>
 </body>
 </html>
